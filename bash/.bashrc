@@ -21,6 +21,9 @@ shopt -s failglob     # Errore se espansione fallisce
 shopt -s globstar     # Attiva ** per iterare recursivamente su tutte le directory
 shopt -s histappend   # Aggiungi alla fine della cronologia di comandi invece di sovrascrivere
 
+# Completion settings
+bind 'set completion-ignore-case on'
+
 # Setting up prompt
 reset=$'\[\e[0m\]'
 cyan=$'\[\e[38;5;73m\]'
