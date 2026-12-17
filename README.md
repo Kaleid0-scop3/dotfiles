@@ -9,6 +9,7 @@ To install these dotfiles, clone this repository and run the `install.sh` script
 The `install.sh` script has the following flags:
 
 - `-l` or `--list`: List the dotfiles to be symlinked, without actually creating the symlinks.
+- `-n` or `--no-link`: Copy the dotfiles instead of symlinking them.
 - `-h` or `--help`: Display the help message.
 
 > [!TIP]

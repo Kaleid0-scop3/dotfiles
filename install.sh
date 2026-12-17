@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# Should the script copy files instead of creating symlinks?
+NO_LINK='no'
+
 # Dotfiles array, populated by load_dotfiles()
 declare -A DOTFILES
 
@@ -12,6 +15,7 @@ usage() {
 Usage: $0 [options]
 Options:
   -l, --list      List the dotfiles and repositories to be symlinked, then exit
+  -n, --no-link   Do not create symlinks for dotfiles, only copy them to their destination
   -h, --help      Show this help message
 EOF
 }
@@ -91,8 +95,25 @@ print_dotfiles() {
     done
 }
 
-# Creates symlinks for the dotfiles in the DOTFILES array
-symlink_dotfiles() {
+# Copies or creates a symlink from src to dst, depending on the value of NO_LINK
+cp_or_ln() {
+    local src="$1"
+    local dst="$2"
+    if [[ "$NO_LINK" == 'yes' ]]; then
+        if ! cp -r "$src" "$dst"; then
+            echo "Failed to copy '$src' to '$dst'."
+            return 1
+        fi
+    else
+        if ! ln -s "$src" "$dst"; then
+            echo "Failed to create symlink from '$src' to '$dst'."
+            return 1
+        fi
+    fi
+}
+
+# Copy or create symlinks for the dotfiles in the DOTFILES array
+copy_or_symlink_dotfiles() {
     local src dst
     echo "Creating symlinks for ${#DOTFILES[@]} dotfiles..."
     for src in "${!DOTFILES[@]}"; do
@@ -123,8 +144,7 @@ symlink_dotfiles() {
             return 1
         fi
 
-        if ! ln -s "$src" "$dst"; then
-            echo "Failed to create symlink from '$src' to '$dst'."
+        if ! cp_or_ln "$src" "$dst"; then
             return 1
         fi
         echo 'Symlink created.'
@@ -193,19 +213,22 @@ main() {
                 print_dotfiles
                 exit 0
                 ;;
+            -n|--no-link)
+                NO_LINK=yes
+                ;;
             -h|--help)
                 usage
                 exit 0
                 ;;
             *)
-                echo "Unknown option: $1"
+                echo "Unknown option: $opt"
                 usage
                 exit 1
                 ;;
         esac
     done
 
-    if ! symlink_dotfiles; then
+    if ! copy_or_symlink_dotfiles; then
         echo 'Failed to create symlinks for dotfiles.'
         exit 1
     fi
